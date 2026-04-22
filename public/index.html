@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ارسال پیام Bale</title>
+    <style>
+      @font-face {
+        font-family: "Vazirmatn";
+        src: url("/vazirmatn/Vazirmatn-VariableFont_wght.ttf") format("truetype");
+        font-weight: 100 900;
+        font-style: normal;
+        font-display: swap;
+      }
+      :root {
+        color-scheme: dark;
+        --bg: #0c0f19;
+        --card: #101528;
+        --border: rgba(255, 255, 255, 0.08);
+        --text: #eef0ff;
+        --muted: rgba(238, 240, 255, 0.72);
+        --field: rgba(255, 255, 255, 0.04);
+        --field-border: rgba(255, 255, 255, 0.12);
+        --shadow: 0 16px 60px rgba(0, 0, 0, 0.45);
+        --primary: #7a84ff;
+        --primary-2: #9aa2ff;
+        --focus: rgba(154, 162, 255, 0.22);
+        --code-bg: rgba(255, 255, 255, 0.06);
+        --code-text: #eef0ff;
+        --ok: #2a7a3b;
+        --bad: #b3261e;
+        --glow: rgba(79, 93, 255, 0.18);
+      }
+      body {
+        margin: 0;
+        font-family: "Vazirmatn", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial;
+        background: radial-gradient(1000px 600px at 80% -10%, var(--glow), transparent 55%),
+          radial-gradient(900px 600px at 0% 10%, rgba(154, 162, 255, 0.12), transparent 60%), var(--bg);
+        color: var(--text);
+      }
+      .fx {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.55;
+        background: radial-gradient(600px 300px at 70% 20%, rgba(255, 255, 255, 0.08), transparent 60%),
+          radial-gradient(520px 280px at 20% 70%, rgba(255, 255, 255, 0.06), transparent 60%),
+          radial-gradient(800px 420px at 50% 120%, rgba(79, 93, 255, 0.08), transparent 55%);
+        filter: blur(0.2px);
+      }
+      .wrap {
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 0 16px;
+      }
+      .card {
+        width: min(720px, 100%);
+        background: color-mix(in oklab, var(--card) 92%, transparent);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 18px;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(10px);
+        position: relative;
+        overflow: hidden;
+      }
+      .card::before {
+        content: "";
+        position: absolute;
+        inset: -2px;
+        background: radial-gradient(900px 220px at 70% 0%, rgba(79, 93, 255, 0.16), transparent 60%),
+          radial-gradient(700px 220px at 0% 30%, rgba(154, 162, 255, 0.12), transparent 60%);
+        opacity: 0.9;
+        pointer-events: none;
+      }
+      .card > * {
+        position: relative;
+      }
+      .topbar {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      h1 {
+        font-size: 18px;
+        margin: 0;
+      }
+      .subtitle {
+        margin-top: 6px;
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .logo {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--primary), #2cc6ff);
+        box-shadow: 0 10px 30px rgba(79, 93, 255, 0.22);
+      }
+      .row {
+        display: grid;
+        gap: 12px;
+      }
+      label {
+        display: grid;
+        gap: 6px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .field {
+        position: relative;
+      }
+      .field .icon {
+        position: absolute;
+        inset-inline-start: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 18px;
+        height: 18px;
+        opacity: 0.75;
+      }
+      .field input {
+        padding-inline-start: 40px;
+      }
+      .field textarea {
+        padding-inline-start: 12px;
+      }
+      input,
+      textarea {
+        border: 1px solid var(--field-border);
+        border-radius: 12px;
+        padding: 10px 12px;
+        font-size: 14px;
+        outline: none;
+        background: var(--field);
+        color: var(--text);
+      }
+      input:focus,
+      textarea:focus {
+        border-color: var(--primary-2);
+        box-shadow: 0 0 0 4px var(--focus);
+      }
+      input::placeholder,
+      textarea::placeholder {
+        color: color-mix(in oklab, var(--muted) 78%, transparent);
+      }
+      textarea {
+        resize: vertical;
+        min-height: 110px;
+      }
+      .actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 6px;
+      }
+      button {
+        border: 0;
+        border-radius: 12px;
+        padding: 10px 14px;
+        font-size: 14px;
+        cursor: pointer;
+        background: linear-gradient(135deg, var(--primary), #3a45ff);
+        color: #fff;
+        box-shadow: 0 10px 24px rgba(79, 93, 255, 0.22);
+        transition: transform 140ms ease, box-shadow 140ms ease, filter 140ms ease;
+      }
+      button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 14px 32px rgba(79, 93, 255, 0.26);
+        filter: saturate(1.05);
+      }
+      button:active {
+        transform: translateY(0px);
+        box-shadow: 0 10px 24px rgba(79, 93, 255, 0.22);
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+      .ghost {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--text);
+        box-shadow: none;
+      }
+      .hint {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.02);
+        color: var(--muted);
+        font-size: 12px;
+        user-select: none;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: currentColor;
+        opacity: 0.6;
+      }
+      pre {
+        margin: 14px 0 0;
+        padding: 12px;
+        background: var(--code-bg);
+        color: var(--code-text);
+        border-radius: 12px;
+        overflow: auto;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+      .meter {
+        margin-top: 8px;
+        display: grid;
+        gap: 6px;
+      }
+      .progress {
+        height: 10px;
+        width: 100%;
+        border-radius: 999px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--border);
+      }
+      .bar {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(135deg, var(--primary), #2cc6ff);
+        transition: width 420ms ease;
+      }
+      .meter .meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .tabs {
+        display: flex;
+        gap: 10px;
+        margin: 12px 0 14px;
+        flex-wrap: wrap;
+      }
+      .tab {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.02);
+        color: var(--text);
+        padding: 9px 12px;
+        border-radius: 999px;
+        cursor: pointer;
+        font-size: 13px;
+        box-shadow: none;
+      }
+      .tab[aria-selected="true"] {
+        border-color: rgba(122, 132, 255, 0.55);
+        background: color-mix(in oklab, var(--primary) 18%, rgba(255, 255, 255, 0.02));
+      }
+      .panel[hidden] {
+        display: none;
+      }
+      @media (max-width: 680px) {
+        .grid2 {
+          grid-template-columns: 1fr;
+        }
+        .topbar {
+          align-items: stretch;
+        }
+        button {
+          width: 100%;
+          justify-content: center;
+        }
+        .actions {
+          align-items: stretch;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="fx"></div>
+    <div class="wrap">
+      <div class="card">
+        <div class="topbar">
+          <div class="brand">
+            <div class="logo" aria-hidden="true"></div>
+            <div>
+              <h1>ارسال پیام Bale</h1>
+              <div class="subtitle">شماره و متن را وارد کن. نتیجه پایین نمایش داده می‌شود.</div>
+            </div>
+          </div>
+          <div class="actions" style="margin-top: 0; justify-content: flex-end">
+            <span id="safirStatus" class="pill" title="وضعیت دسترسی به Safir">
+              <span class="dot" aria-hidden="true"></span><span>Safir: —</span>
+            </span>
+            <button id="logoutBtn" class="ghost" type="button">خروج</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="tabs" role="tablist" aria-label="نوع ارسال">
+            <button id="tabText" class="tab" role="tab" aria-selected="true" aria-controls="panelText">پیام متنی</button>
+            <button id="tabMedia" class="tab" role="tab" aria-selected="false" aria-controls="panelMedia">آپلود و ارسال (عکس/ویدیو)</button>
+            <button id="tabBulk" class="tab" role="tab" aria-selected="false" aria-controls="panelBulk">ارسال انبوه (CSV + فایل)</button>
+          </div>
+
+          <section id="panelText" class="panel" role="tabpanel" aria-labelledby="tabText">
+            <div class="grid2">
+              <label>
+                شماره (با کد کشور)
+                <div class="field">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M7 4h3l1 5-2 1c1.2 2.6 3.3 4.8 6 6l1-2 5 1v3c0 1.1-.9 2-2 2-9.4 0-17-7.6-17-17 0-1.1.9-2 2-2Z"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <input id="phone" inputmode="numeric" placeholder="9893..." value="989382663333" />
+                </div>
+              </label>
+            </div>
+
+            <label>
+              متن پیام
+              <textarea id="text" placeholder="پیام...">تست صادق</textarea>
+            </label>
+
+            <div class="actions">
+              <button id="sendBtn">ارسال</button>
+              <span id="status" class="pill"><span class="dot" aria-hidden="true"></span><span>آماده</span></span>
+              <span class="hint">کلید و bot فقط داخل سرور هستند.</span>
+            </div>
+          </section>
+
+          <section id="panelMedia" class="panel" role="tabpanel" aria-labelledby="tabMedia" hidden>
+            <div class="grid2">
+              <label>
+                شماره (با کد کشور)
+                <div class="field">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M7 4h3l1 5-2 1c1.2 2.6 3.3 4.8 6 6l1-2 5 1v3c0 1.1-.9 2-2 2-9.4 0-17-7.6-17-17 0-1.1.9-2 2-2Z"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <input id="phoneMedia" inputmode="numeric" placeholder="9893..." value="989382663333" />
+                </div>
+              </label>
+            </div>
+
+            <label>
+              فایل (عکس یا ویدیو)
+              <input id="mediaFile" type="file" accept="image/*,video/*" />
+              <div class="meter">
+                <div class="progress"><div id="mediaUploadBar" class="bar"></div></div>
+                <div class="meta"><span id="mediaUploadText">آپلود: 0%</span><span id="mediaStageText">مرحله: آماده</span></div>
+              </div>
+            </label>
+
+            <label>
+              کپشن (اختیاری)
+              <textarea id="caption" placeholder="کپشن..."></textarea>
+            </label>
+
+            <div class="actions">
+              <button id="sendMediaBtn">آپلود و ارسال</button>
+              <span class="hint">اول فایل آپلود می‌شود، بعد با `file_id` ارسال می‌شود.</span>
+            </div>
+          </section>
+
+          <section id="panelBulk" class="panel" role="tabpanel" aria-labelledby="tabBulk" hidden>
+            <label>
+              فایل (عکس یا ویدیو) - یک‌بار آپلود می‌شود
+              <input id="bulkMediaFile" type="file" accept="image/*,video/*" />
+              <div class="meter">
+                <div class="progress"><div id="bulkUploadBar" class="bar"></div></div>
+                <div class="meta"><span id="bulkUploadText">آپلود: 0%</span><span id="bulkStageText">مرحله: آماده</span></div>
+              </div>
+            </label>
+
+            <label>
+              فایل CSV شماره‌ها (ردیف اول هدر است)
+              <input id="bulkCsvFile" type="file" accept=".csv,text/csv" />
+            </label>
+
+            <label>
+              متن/کپشن (اختیاری)
+              <textarea id="bulkCaption" placeholder="کپشن..."></textarea>
+            </label>
+
+            <div class="grid2">
+              <label>
+                مکث بین ارسال‌ها (ms)
+                <input id="bulkDelay" inputmode="numeric" placeholder="250" value="250" />
+              </label>
+            </div>
+
+            <div class="actions">
+              <button id="sendBulkBtn">شروع ارسال انبوه</button>
+              <span class="hint">آپلود را همین‌جا می‌بینی. پیشرفت ارسال هم زنده نمایش داده می‌شود.</span>
+            </div>
+            <div class="meter">
+              <div class="progress"><div id="bulkSafirUploadBar" class="bar"></div></div>
+              <div class="meta"><span id="bulkSafirUploadText">Safir upload: 0%</span><span id="bulkResultText">—</span></div>
+            </div>
+            <div class="meter">
+              <div class="progress"><div id="bulkSendBar" class="bar"></div></div>
+              <div class="meta"><span id="bulkSendText">ارسال: 0/0</span><span id="bulkSendMeta">ok=0 fail=0</span></div>
+            </div>
+          </section>
+
+          <pre id="out">{ "ready": true }</pre>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const STORAGE_KEY = "bale_session";
+
+      function getSession() {
+        try {
+          const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          if (!s?.token || !s?.exp) return null;
+          if (Date.now() > Number(s.exp)) return null;
+          return s;
+        } catch {
+          return null;
+        }
+      }
+
+      function authHeaders(extra = {}) {
+        const s = getSession();
+        if (!s) return extra;
+        return { ...extra, Authorization: `Bearer ${s.token}` };
+      }
+
+      async function ensureAuth() {
+        const s = getSession();
+        if (!s) {
+          location.replace("/login.html");
+          return false;
+        }
+        try {
+          const res = await fetch("/api/me", { headers: authHeaders() });
+          if (!res.ok) throw new Error("unauthorized");
+          return true;
+        } catch {
+          localStorage.removeItem(STORAGE_KEY);
+          location.replace("/login.html");
+          return false;
+        }
+      }
+
+      function setSafirStatus(text, kind = "neutral") {
+        const el = $("safirStatus");
+        if (!el) return;
+        const textEl = el.querySelector("span:last-child");
+        textEl.textContent = text;
+        el.style.color = kind === "ok" ? "var(--ok)" : kind === "bad" ? "var(--bad)" : "var(--muted)";
+        el.style.borderColor = kind === "ok" ? "rgba(42,122,59,0.35)" : kind === "bad" ? "rgba(179,38,30,0.45)" : "var(--border)";
+      }
+
+      async function refreshSafirHealth() {
+        try {
+          const res = await fetch("/api/health", { headers: authHeaders() });
+          const data = await res.json().catch(() => ({}));
+          const s = data?.safir;
+          if (!res.ok || !s) {
+            setSafirStatus("Safir: نامشخص", "neutral");
+            return;
+          }
+          if (s.reachable) {
+            setSafirStatus(`Safir: OK (${s.latency_ms}ms)`, "ok");
+          } else {
+            setSafirStatus("Safir: قطع", "bad");
+          }
+        } catch {
+          setSafirStatus("Safir: قطع", "bad");
+        }
+      }
+      const setActiveTab = (tab) => {
+        const isText = tab === "text";
+        const isMedia = tab === "media";
+        const isBulk = tab === "bulk";
+        $("tabText").setAttribute("aria-selected", String(isText));
+        $("tabMedia").setAttribute("aria-selected", String(isMedia));
+        $("tabBulk").setAttribute("aria-selected", String(isBulk));
+        $("panelText").hidden = !isText;
+        $("panelMedia").hidden = !isMedia;
+        $("panelBulk").hidden = !isBulk;
+      };
+
+      $("tabText").addEventListener("click", () => setActiveTab("text"));
+      $("tabMedia").addEventListener("click", () => setActiveTab("media"));
+      $("tabBulk").addEventListener("click", () => setActiveTab("bulk"));
+
+      function setOut(obj) {
+        $("out").textContent = typeof obj === "string" ? obj : JSON.stringify(obj, null, 2);
+      }
+
+      function setStatus(text, kind = "neutral") {
+        const el = $("status");
+        const textEl = el.querySelector("span:last-child");
+        textEl.textContent = text;
+        el.style.color = kind === "ok" ? "var(--ok)" : kind === "bad" ? "var(--bad)" : "var(--muted)";
+        el.style.borderColor = kind === "ok" ? "rgba(42,122,59,0.35)" : kind === "bad" ? "rgba(179,38,30,0.45)" : "var(--border)";
+      }
+
+      function setBar(barId, textId, pct, label) {
+        const bar = $(barId);
+        const text = $(textId);
+        const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+        if (bar) bar.style.width = `${clamped}%`;
+        if (text) text.textContent = `${label}: ${Math.round(clamped)}%`;
+      }
+
+      function xhrMultipart({ url, form, onUploadProgress, headers = {} }) {
+        return new Promise((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open("POST", url, true);
+          for (const [k, v] of Object.entries(headers)) xhr.setRequestHeader(k, v);
+          xhr.upload.onprogress = (evt) => {
+            if (!evt.lengthComputable) return;
+            onUploadProgress?.({ loaded: evt.loaded, total: evt.total, pct: (evt.loaded / evt.total) * 100 });
+          };
+          xhr.onload = () => {
+            const ct = xhr.getResponseHeader("content-type") || "";
+            const body = xhr.responseText || "";
+            const data = ct.includes("application/json") ? (() => { try { return JSON.parse(body); } catch { return {}; } })() : body;
+            resolve({ ok: xhr.status >= 200 && xhr.status < 300, status: xhr.status, data });
+          };
+          xhr.onerror = () => reject(new Error("network error"));
+          xhr.ontimeout = () => reject(new Error("timeout"));
+          xhr.timeout = 0; // let server side handle long tasks
+          xhr.send(form);
+        });
+      }
+
+      $("logoutBtn").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEY);
+        location.replace("/login.html");
+      });
+
+      $("sendBtn").addEventListener("click", async () => {
+        if (!(await ensureAuth())) return;
+        const payload = {
+          phone_number: $("phone").value.trim(),
+          text: $("text").value
+        };
+
+        $("sendBtn").disabled = true;
+        setStatus("در حال ارسال…");
+        setOut({ sending: true, payload: { ...payload, text: payload.text.slice(0, 120) } });
+
+        try {
+          const res = await fetch("/api/send", {
+            method: "POST",
+            headers: authHeaders({ "Content-Type": "application/json" }),
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json().catch(() => ({}));
+          setOut({ http: res.status, ...data });
+          setStatus(res.ok ? "ارسال شد" : "خطا در ارسال", res.ok ? "ok" : "bad");
+        } catch (e) {
+          setOut({ ok: false, error: e?.message || "network error" });
+          setStatus("خطای شبکه", "bad");
+        } finally {
+          $("sendBtn").disabled = false;
+        }
+      });
+
+      $("sendMediaBtn").addEventListener("click", async () => {
+        if (!(await ensureAuth())) return;
+        const phone_number = $("phoneMedia").value.trim();
+        const caption = $("caption").value;
+        const file = $("mediaFile").files?.[0];
+
+        if (!phone_number || !file) {
+          setOut({ ok: false, error: "phone_number و file الزامی هستند." });
+          setStatus("ورودی ناقص", "bad");
+          return;
+        }
+
+        const form = new FormData();
+        form.append("phone_number", phone_number);
+        form.append("caption", caption);
+        form.append("file", file, file.name);
+
+        $("sendMediaBtn").disabled = true;
+        setStatus("در حال آپلود و ارسال…");
+        $("mediaStageText").textContent = "مرحله: آپلود به سرور";
+        setBar("mediaUploadBar", "mediaUploadText", 0, "آپلود");
+        setOut({
+          sending: true,
+          payload: { phone_number, caption: caption?.slice(0, 120), file: { name: file.name, type: file.type, size: file.size } }
+        });
+
+        try {
+          const { Authorization } = authHeaders();
+          const res = await xhrMultipart({
+            url: "/api/send-media",
+            form,
+            headers: Authorization ? { Authorization } : {},
+            onUploadProgress: ({ pct }) => setBar("mediaUploadBar", "mediaUploadText", pct, "آپلود")
+          });
+          $("mediaStageText").textContent = "مرحله: پردازش/ارسال";
+          setOut({ http: res.status, ...res.data });
+          setStatus(res.ok ? "ارسال شد" : "خطا در ارسال", res.ok ? "ok" : "bad");
+        } catch (e) {
+          setOut({ ok: false, error: e?.message || "network error" });
+          setStatus("خطای شبکه", "bad");
+        } finally {
+          $("sendMediaBtn").disabled = false;
+        }
+      });
+
+      $("sendBulkBtn").addEventListener("click", async () => {
+        if (!(await ensureAuth())) return;
+        const mediaFile = $("bulkMediaFile").files?.[0];
+        const csvFile = $("bulkCsvFile").files?.[0];
+        const caption = $("bulkCaption").value;
+        const delay_ms = $("bulkDelay").value.trim();
+
+        if (!mediaFile || !csvFile) {
+          setOut({ ok: false, error: "file و csv الزامی هستند." });
+          setStatus("ورودی ناقص", "bad");
+          return;
+        }
+
+        const form = new FormData();
+        form.append("file", mediaFile, mediaFile.name);
+        form.append("csv", csvFile, csvFile.name);
+        form.append("caption", caption);
+        form.append("delay_ms", delay_ms);
+
+        $("sendBulkBtn").disabled = true;
+        setStatus("در حال ارسال انبوه…");
+        $("bulkStageText").textContent = "مرحله: آپلود به سرور";
+        setBar("bulkUploadBar", "bulkUploadText", 0, "آپلود");
+        setBar("bulkSafirUploadBar", "bulkSafirUploadText", 0, "Safir upload");
+        setBar("bulkSendBar", "bulkSendText", 0, "ارسال");
+        $("bulkResultText").textContent = "—";
+        $("bulkSendMeta").textContent = "ok=0 fail=0";
+        setOut({
+          sending: true,
+          payload: {
+            caption: caption?.slice(0, 120),
+            delay_ms,
+            file: { name: mediaFile.name, type: mediaFile.type, size: mediaFile.size },
+            csv: { name: csvFile.name, type: csvFile.type, size: csvFile.size }
+          }
+        });
+
+        try {
+          const { Authorization } = authHeaders();
+          const startRes = await xhrMultipart({
+            url: "/api/send-bulk-media",
+            form,
+            headers: Authorization ? { Authorization } : {},
+            onUploadProgress: ({ pct, loaded, total }) => {
+              setBar("bulkUploadBar", "bulkUploadText", pct, "آپلود");
+              $("bulkResultText").textContent = total ? `${Math.round(loaded / 1024)}KB / ${Math.round(total / 1024)}KB` : "—";
+            }
+          });
+          $("bulkStageText").textContent = "مرحله: شروع پردازش";
+          setOut({ http: startRes.status, ...startRes.data });
+
+          if (!startRes.ok || !startRes.data?.job_id) {
+            setStatus("خطا", "bad");
+            return;
+          }
+
+          const s = getSession();
+          const token = s?.token || "";
+          const es = new EventSource(`/api/bulk-events/${encodeURIComponent(startRes.data.job_id)}?token=${encodeURIComponent(token)}`);
+          es.onmessage = (evt) => {
+            let msg = null;
+            try { msg = JSON.parse(evt.data || "{}"); } catch { msg = {}; }
+            if (msg.type === "stage") {
+              const v = msg.value || "—";
+              const human =
+                v === "uploading_to_safir" ? "آپلود به Safir" :
+                v === "waiting_safir_response" ? "منتظر پاسخ Safir…" :
+                v === "sending" ? "ارسال" :
+                v === "queued" ? "در صف" :
+                v;
+              $("bulkStageText").textContent = `مرحله: ${human}`;
+            }
+            if (msg.type === "upload_safir") {
+              const pct = msg.pct ?? 0;
+              $("bulkStageText").textContent = "مرحله: آپلود به Safir";
+              setBar("bulkSafirUploadBar", "bulkSafirUploadText", pct, "Safir upload");
+              if (msg.total) $("bulkResultText").textContent = `${Math.round((msg.sent || 0) / 1024)}KB / ${Math.round(msg.total / 1024)}KB`;
+            }
+            if (msg.type === "send_progress") {
+              const { done = 0, total = 0, ok = 0, fail = 0, pct = 0 } = msg;
+              $("bulkStageText").textContent = "مرحله: ارسال";
+              setBar("bulkSendBar", "bulkSendText", pct, "ارسال");
+              $("bulkSendText").textContent = `ارسال: ${done}/${total}`;
+              $("bulkSendMeta").textContent = `ok=${ok} fail=${fail}`;
+            }
+            if (msg.type === "done") {
+              es.close();
+              setOut(msg.result || msg);
+              setStatus(msg.ok ? "تمام شد" : "تمام شد با خطا", msg.ok ? "ok" : "bad");
+              $("bulkStageText").textContent = "مرحله: تمام شد";
+            }
+            if (msg.type === "error") {
+              es.close();
+              setOut(msg);
+              setStatus("خطا", "bad");
+              $("bulkStageText").textContent = "مرحله: خطا";
+            }
+          };
+          es.onerror = () => {
+            // Keep UI stable; user can still check server logs.
+            $("bulkResultText").textContent = "اتصال رویداد قطع شد";
+          };
+        } catch (e) {
+          setOut({ ok: false, error: e?.message || "network error" });
+          setStatus("خطای شبکه", "bad");
+        } finally {
+          $("sendBulkBtn").disabled = false;
+        }
+      });
+
+      (async () => {
+        const authed = await ensureAuth();
+        if (!authed) return;
+        await refreshSafirHealth();
+        setInterval(refreshSafirHealth, 30_000);
+      })();
+    </script>
+  </body>
+</html>
+
