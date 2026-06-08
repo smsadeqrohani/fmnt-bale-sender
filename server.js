@@ -19,11 +19,7 @@ function getEnv(name) {
   return v;
 }
 
-const AUTH_USERS = new Map([
-  // TODO: replace these with your own credentials
- 
-  ["sadeq", "Sadeq@3101"]
-]);
+const AUTH_USERS = new Map([[getEnv("ADMIN_USERNAME"), getEnv("ADMIN_PASSWORD")]]);
 
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 const sessionSecret = process.env.SESSION_SECRET || crypto.randomBytes(32).toString("hex");
